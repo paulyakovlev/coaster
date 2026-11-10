@@ -14,5 +14,10 @@ void display_begin(GFXcanvas1 &canvas);
 // Full refresh (about 2 s, flashes). Clears ghosting.
 void display_full(GFXcanvas1 &canvas);
 
+// Full refresh for the last image before power off. Leaves the panel's high
+// voltage off; display_full leaves it on for partials, and cutting power then
+// fades the image. Partials need display_full first.
+void display_last(GFXcanvas1 &canvas);
+
 // Partial refresh. Fast, no flash, but ghosting builds up.
 void display_partial(GFXcanvas1 &canvas);

@@ -297,11 +297,21 @@ static void update_battery() {
     Serial.printf("# battery %u mV %d%%\n", mv, ui.battery_pct);
 }
 
-// Deep sleep, leaving the sleep screen on the panel. Same sequence as the
-// vendor's 11_RTC_Sleep_Test (EnableDeepLowPowerMode): hold the battery power
-// pin high through sleep, wake when BOOT or PWR pulls low. Waking restarts
-// the firmware from setup().
+// Power off, leaving the sleep screen on the panel. Dropping the battery power
+// hold cuts the board's supply, and with it J1's 3V3, so the GPS stops
+// draining the battery (in deep sleep it stayed powered). Same as the vendor's
+// 07_BATT_PWR_Test (VBAT_POWER_OFF). PWR turns the board back on; BOOT can't.
+// On USB the board stays powered, so it falls through to deep sleep: hold the
+// pin high through sleep (vendor's 11_RTC_Sleep_Test), wake when BOOT or PWR
+// pulls low. Either way the firmware restarts from setup().
 static void sleep_now() {
+    Serial.println("# power off");
+    Serial.flush();
+    gpio_set_level((gpio_num_t)VBAT_HOLD_PIN, 0);
+    delay(1000);
+
+    // Still running: on USB
+    gpio_set_level((gpio_num_t)VBAT_HOLD_PIN, 1);
     Serial.println("# deep sleep");
     Serial.flush();
     esp_sleep_pd_config(ESP_PD_DOMAIN_MAX, ESP_PD_OPTION_AUTO);
@@ -404,7 +414,9 @@ void loop() {
     UiRefresh r = ui_render(&ui, &stats, canvas);
     if (r != UI_REFRESH_NONE) {
         uint32_t t0 = millis();
-        if (r == UI_REFRESH_FULL) {
+        if (r == UI_REFRESH_FULL && ui.shown.state == UI_SLEEPING) {
+            display_last(canvas);  // power off follows
+        } else if (r == UI_REFRESH_FULL) {
             display_full(canvas);
         } else {
             display_partial(canvas);
