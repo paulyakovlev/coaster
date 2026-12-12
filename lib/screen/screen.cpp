@@ -125,6 +125,20 @@ void screen_draw_dashboard(GFXcanvas1 &canvas, const char *main, const char *mai
     print_centered(canvas, main_unit, 160);
 }
 
+void screen_draw_gps_searching(GFXcanvas1 &canvas) {
+    // 2 px ring with four ticks out to the edges, like a map's "locating" icon
+    const int16_t s  = GPS_ICON_SIZE;
+    const int16_t x  = SCREEN_WIDTH - 4 - s, y = SCREEN_HEIGHT - 4 - s;
+    const int16_t cx = x + s / 2, cy = y + s / 2;
+    canvas.fillRect(x, y, s, s, SCREEN_WHITE);
+    canvas.drawCircle(cx, cy, 5, SCREEN_BLACK);
+    canvas.drawCircle(cx, cy, 4, SCREEN_BLACK);
+    canvas.fillRect(cx - 1, y, 2, 4, SCREEN_BLACK);           // top
+    canvas.fillRect(cx - 1, y + s - 4, 2, 4, SCREEN_BLACK);   // bottom
+    canvas.fillRect(x, cy - 1, 4, 2, SCREEN_BLACK);           // left
+    canvas.fillRect(x + s - 4, cy - 1, 4, 2, SCREEN_BLACK);   // right
+}
+
 void screen_draw_scene(GFXcanvas1 &canvas, RiderPose pose, uint8_t frame, const char *caption,
                        const char *corner) {
     canvas.fillScreen(SCREEN_WHITE);

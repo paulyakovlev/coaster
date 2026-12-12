@@ -97,6 +97,7 @@ struct UiFrame {
     bool      stopped;  // riding but stopped, on any page (for the full refresh)
     int8_t    battery;  // percent on the idle and sleep screens, else -1
     uint8_t   qr;       // setup: ui->qr_version
+    bool      no_fix;   // riding or paused before the first GPS fix: GPS icon
     char      main[UI_VALUE_MAX];
     char      left[UI_VALUE_MAX];
     char      right[UI_VALUE_MAX];

@@ -314,6 +314,7 @@ static void build_frame(const Ui *ui, const RideStats *stats, UiFrame *f) {
         f->frame = ui->frame;
         return;
     }
+    f->no_fix = ui->state != UI_FINISHED && !stats->started;
     if (ui->page == UI_PAGE_RIDER) {
         f->pose    = ui->state == UI_RIDING ? ui->pose : rest_pose(ui->state);
         f->frame   = ui->frame;
@@ -330,7 +331,7 @@ static void build_frame(const Ui *ui, const RideStats *stats, UiFrame *f) {
 
 static bool same_frame(const UiFrame *a, const UiFrame *b) {
     return a->state == b->state && a->page == b->page && a->pose == b->pose &&
-           a->frame == b->frame && a->rider_x == b->rider_x && a->stopped == b->stopped && a->battery == b->battery && a->qr == b->qr &&
+           a->frame == b->frame && a->rider_x == b->rider_x && a->stopped == b->stopped && a->battery == b->battery && a->qr == b->qr && a->no_fix == b->no_fix &&
            strcmp(a->main, b->main) == 0 &&
            strcmp(a->left, b->left) == 0 && strcmp(a->right, b->right) == 0;
 }
@@ -376,6 +377,7 @@ UiRefresh ui_render(Ui *ui, const RideStats *stats, GFXcanvas1 &canvas) {
             screen_draw_page(canvas, m, main_unit, rider, rider ? f.pose : RIDER_CRUISING, f.frame,
                              f.rider_x);
         }
+        if (f.no_fix) screen_draw_gps_searching(canvas);
     }
 
     ui->shown     = f;

@@ -91,7 +91,7 @@ Two buttons: BOOT (GPIO 0) only changes pages (and, from idle only, a long press
 | Paused | pages (coffee on page 1) | next page | resume | finish ride |
 | Finished | summary pages (distance on page 1, no rider) | next page | | back to idle |
 
-Finishing always goes through a pause, so a single slip can't end a ride. The summary opens on the total distance. The PWR press that powers the board on is ignored until released.
+A ride starts at once, with or without a GPS fix. Until the first fix the pages show zeros and a small crosshair in the bottom-right corner; time, distance and the GPX file start at the first fix, and the rider only pedals once fixes arrive. Indoors there may never be one. Finishing always goes through a pause, so a single slip can't end a ride. The summary opens on the total distance. The PWR press that powers the board on is ignored until released.
 
 Full refreshes go where the screen changes anyway: waking up, starting a ride, pausing, finishing, falling asleep, and stopping mid-ride (the rider dozes off; this one happens on any page). A fallback full refresh comes after 40 partials.
 - Weather is out of scope for v1.
@@ -189,7 +189,7 @@ E-paper is not a video display. These limits shape the screen and the rider desi
 - Dashboard time: elapsed time (includes stops and pauses) or moving time? It shows elapsed; the summary's average speed uses moving time, like Strava.
 - Waking from sleep: the PWR press that wakes the board is ignored until released, so starting a ride from sleep is a press, then a long press. Let the waking press count toward the long press?
 - Battery %: a generic LiPo curve (`lib/battery`), read every minute. It reads near 100% on USB (charging) and drops under load. Calibrate with a discharge test. Show it while riding? Warn when low?
-- Waiting for GPS: starting a ride before the GPS has a fix. Wait with a "looking for satellites" screen, or start and fill in once it has one?
+- Time to first fix after power-on: not timed yet. Cold start outside was about 2 minutes; the GPS kept the time and the satellite list through a power-off (backup cell), so hot starts should take seconds. The GPS icon shows only before the first fix: a fix lost mid-ride (tunnel) shows nothing. Is that enough?
 - Finished screen: go back to idle by itself after a while, or only on a long press?
 - Units: imperial is a compile-time switch for now. Make it a setting in the Wi-Fi setup page?
 - Strava API app approval needed before sharing beyond personal use.

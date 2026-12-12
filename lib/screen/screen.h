@@ -60,6 +60,12 @@ void screen_draw_dashboard(GFXcanvas1 &canvas, const char *main, const char *mai
                            const char *left, const char *left_unit, const char *right,
                            const char *right_unit);
 
+// Small crosshair in the bottom-right corner: the GPS has no fix yet. Drawn
+// over a page or the dashboard; that corner is empty on both until the
+// first fix (the rider sits centered until then).
+#define GPS_ICON_SIZE 16
+void screen_draw_gps_searching(GFXcanvas1 &canvas);
+
 // A scene: the rider large (3x), with a short caption underneath. For the
 // moments without a number, like idle and waking up. corner is small text in
 // the top-right corner (the battery), or "".

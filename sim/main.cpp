@@ -191,6 +191,14 @@ int main(int argc, char **argv) {
     screen_draw_dashboard(canvas, "1234", "ft up", "5280", "ft alt", "76%", "battery");
     save(canvas, "page_elevation");
 
+    // Before the first GPS fix: zeros, plus the GPS icon
+    screen_draw_page(canvas, "0", "mph", true, RIDER_CRUISING, 0, RIDER_X);
+    screen_draw_gps_searching(canvas);
+    save(canvas, "gps_rider");
+    screen_draw_dashboard(canvas, "0", "mph", "0.0", "mi", "0:00", "h:mm");
+    screen_draw_gps_searching(canvas);
+    save(canvas, "gps_dashboard");
+
     screen_draw_qr(canvas, fake_qr(), FAKE_QR_SIZE, "scan to set up");
     save(canvas, "setup_wifi");
     screen_draw_qr(canvas, nullptr, 0, "joining wifi");
