@@ -48,6 +48,8 @@
 // Source: vendor/.../Arduino/*/user_config.h (VBAT_PWR_PIN)
 #define VBAT_HOLD_PIN   17
 #define BATTERY_EVERY_MS 60000
+// From power off, PWR must be held this long (since boot) to stay on
+#define POWER_ON_HOLD_MS 1000
 
 // Codec DAC volume: 0xBF = 0 dB, 0.5 dB per step, 0xFF = +32 dB
 #define SOUND_VOLUME    0xBF
@@ -323,9 +325,26 @@ static void sleep_now() {
 }
 
 void setup() {
-    Serial.begin(115200);
+    // Grab the battery power hold first: from power off, PWR keeps the board
+    // on only while held, until this pin goes high
+    pinMode(VBAT_HOLD_PIN, OUTPUT);
+    digitalWrite(VBAT_HOLD_PIN, HIGH);
     pinMode(BOOT_BUTTON_PIN, INPUT_PULLUP);
     pinMode(PWR_BUTTON_PIN, INPUT_PULLUP);
+
+    // Powered on by PWR (not USB, not a wake from deep sleep): a short press,
+    // say in a bag, lets go of the hold again, which turns the board off. On
+    // USB it stays on and carries on booting.
+    if (esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_UNDEFINED &&
+        digitalRead(PWR_BUTTON_PIN) == LOW) {
+        while (digitalRead(PWR_BUTTON_PIN) == LOW && millis() < POWER_ON_HOLD_MS) delay(10);
+        if (millis() < POWER_ON_HOLD_MS) {
+            digitalWrite(VBAT_HOLD_PIN, LOW);
+            delay(1000);
+            digitalWrite(VBAT_HOLD_PIN, HIGH);  // still running: on USB
+        }
+    }
+    Serial.begin(115200);
     Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN, 400000);
     fixes_begin();
     if (mount_storage()) check_rides();
