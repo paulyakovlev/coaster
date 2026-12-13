@@ -370,14 +370,18 @@ UiRefresh ui_render(Ui *ui, const RideStats *stats, GFXcanvas1 &canvas) {
         format_slot(ui, main, stats, m, &main_unit);
         format_slot(ui, left, stats, l, &left_unit);
         format_slot(ui, right, stats, r, &right_unit);
+        // Paused and finished say so on every page; riding has no bar
+        const char *status = f.state == UI_PAUSED   ? "paused"
+                             : f.state == UI_FINISHED ? "finished"
+                                                      : "";
         if (left != NO_VALUE) {  // corner numbers: dashboard and elevation
-            screen_draw_dashboard(canvas, m, main_unit, l, left_unit, r, right_unit);
+            screen_draw_dashboard(canvas, m, main_unit, l, left_unit, r, right_unit, status);
         } else {
             bool rider = f.pose != RIDER_POSE_COUNT;
             screen_draw_page(canvas, m, main_unit, rider, rider ? f.pose : RIDER_CRUISING, f.frame,
-                             f.rider_x);
+                             f.rider_x, status);
         }
-        if (f.no_fix) screen_draw_gps_searching(canvas);
+        if (f.no_fix) screen_draw_gps_searching(canvas, *status != '\0');
     }
 
     ui->shown     = f;

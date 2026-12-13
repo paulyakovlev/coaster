@@ -180,24 +180,27 @@ int main(int argc, char **argv) {
     }
 
     // Longest values each page can show
-    screen_draw_page(canvas, "18", "mph", true, RIDER_CRUISING, 0, RIDER_X);
+    screen_draw_page(canvas, "18", "mph", true, RIDER_CRUISING, 0, RIDER_X, "");
     save(canvas, "page_rider");
-    screen_draw_dashboard(canvas, "18", "mph", "12.4", "mi", "1:07", "h:mm");
+    screen_draw_dashboard(canvas, "18", "mph", "12.4", "mi", "1:07", "h:mm", "");
     save(canvas, "page_dashboard");
-    screen_draw_dashboard(canvas, "8", "mph", "123", "mi", "10:05", "h:mm");
+    screen_draw_dashboard(canvas, "8", "mph", "123", "mi", "10:05", "h:mm", "");
     save(canvas, "page_dashboard_long");
-    screen_draw_dashboard(canvas, "14", "avg mph", "31.2", "mi", "2:15", "h:mm");
+    screen_draw_dashboard(canvas, "14", "avg mph", "31.2", "mi", "2:15", "h:mm", "");
     save(canvas, "page_dashboard_summary");
-    screen_draw_dashboard(canvas, "1234", "ft up", "5280", "ft alt", "76%", "battery");
+    screen_draw_dashboard(canvas, "1234", "ft up", "5280", "ft alt", "76%", "battery", "");
     save(canvas, "page_elevation");
 
     // Before the first GPS fix: zeros, plus the GPS icon
-    screen_draw_page(canvas, "0", "mph", true, RIDER_CRUISING, 0, RIDER_X);
-    screen_draw_gps_searching(canvas);
+    screen_draw_page(canvas, "0", "mph", true, RIDER_CRUISING, 0, RIDER_X, "");
+    screen_draw_gps_searching(canvas, false);
     save(canvas, "gps_rider");
-    screen_draw_dashboard(canvas, "0", "mph", "0.0", "mi", "0:00", "h:mm");
-    screen_draw_gps_searching(canvas);
+    screen_draw_dashboard(canvas, "0", "mph", "0.0", "mi", "0:00", "h:mm", "");
+    screen_draw_gps_searching(canvas, false);
     save(canvas, "gps_dashboard");
+    screen_draw_page(canvas, "0.0", "mi", true, RIDER_COFFEE, 0, RIDER_X, "paused");
+    screen_draw_gps_searching(canvas, true);
+    save(canvas, "gps_paused");
 
     screen_draw_qr(canvas, fake_qr(), FAKE_QR_SIZE, "scan to set up");
     save(canvas, "setup_wifi");

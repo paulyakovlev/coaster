@@ -51,20 +51,26 @@ void screen_draw_rider_preview(GFXcanvas1 &canvas, RiderPose pose, uint8_t frame
 #define RIDER_X ((SCREEN_WIDTH - RIDER_WIDTH) / 2)
 #define RIDER_Y (SCREEN_HEIGHT - RIDER_HEIGHT - 4)
 
+// status: a word in a black bar along the bottom ("paused", "finished"), so
+// those states can't pass for riding; "" for none. With the bar, the rider
+// page's number is smaller and the rider sits higher, out of its way.
+#define STATUS_HEIGHT 20
+
 void screen_draw_page(GFXcanvas1 &canvas, const char *value, const char *unit, bool show_rider,
-                      RiderPose pose, uint8_t frame, int16_t rider_x);
+                      RiderPose pose, uint8_t frame, int16_t rider_x, const char *status);
 
 // The dashboard: one big number in the middle, two small ones in the top
-// corners, each with its unit underneath. No rider.
+// corners, each with its unit underneath. No rider. Leaves room for the bar.
 void screen_draw_dashboard(GFXcanvas1 &canvas, const char *main, const char *main_unit,
                            const char *left, const char *left_unit, const char *right,
-                           const char *right_unit);
+                           const char *right_unit, const char *status);
 
 // Small crosshair in the bottom-right corner: the GPS has no fix yet. Drawn
 // over a page or the dashboard; that corner is empty on both until the
-// first fix (the rider sits centered until then).
+// first fix (the rider sits centered until then). above_status: sit just
+// above the status bar instead.
 #define GPS_ICON_SIZE 16
-void screen_draw_gps_searching(GFXcanvas1 &canvas);
+void screen_draw_gps_searching(GFXcanvas1 &canvas, bool above_status);
 
 // A scene: the rider large (3x), with a short caption underneath. For the
 // moments without a number, like idle and waking up. corner is small text in

@@ -64,6 +64,7 @@ Header J1 (a 2×6 female socket on the back of the board; wires need male ends).
   1. Rider: one number with the rider under it. Speed while riding; distance when paused or finished (speed would be 0).
   2. Dashboard, no rider: speed in the middle, distance top-left, elapsed time (h:mm) top-right. On the summary the middle number is average speed.
   3. Elevation, no rider: feet climbed in the middle, current elevation top-left, battery % top-right. Current elevation changes on climbs, so this page refreshes up to once a second there.
+- Paused and finished say so on every page: a black bar along the bottom reads "paused" or "finished". Riding has no bar, so a paused dashboard can't pass for riding at 0 mph. The bar comes with the full refresh those state changes do anyway.
 - Average speed appears only on the summary. Max speed isn't shown; it's in the GPX and on Strava.
 - A pixel rider on screen, seen from the side. A silly character (an antenna blob), not a realistic cyclist. Rest states are never failure states. Poses:
   - Asleep (board in deep sleep): asleep in bed. E-paper keeps the image with no power, so a sleeping device shows him sleeping.
