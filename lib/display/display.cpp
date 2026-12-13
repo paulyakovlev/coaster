@@ -64,6 +64,15 @@ void display_full(GFXcanvas1 &canvas) {
     driver->EPD_Init_Partial();
 }
 
+// EPD_Display ends with update sequence 0xC7, which switches the analog
+// (high voltage) and clock off; EPD_Init_Partial's 0xC0 turns them on and
+// leaves them on.
+void display_last(GFXcanvas1 &canvas) {
+    driver->EPD_Init();
+    blit(canvas);
+    driver->EPD_Display();
+}
+
 void display_partial(GFXcanvas1 &canvas) {
     blit(canvas);
     driver->EPD_DisplayPart();

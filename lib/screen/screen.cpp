@@ -60,11 +60,22 @@ static uint8_t fit_size(const char *text, uint8_t max_size, int16_t width = SCRE
 // Units under the numbers: 3x, 21 px tall
 #define UNIT_SIZE 3
 
+// Black bar along the bottom with the text in white, 2x (14 px tall)
+static void draw_status(GFXcanvas1 &canvas, const char *status) {
+    if (!*status) return;
+    canvas.fillRect(0, SCREEN_HEIGHT - STATUS_HEIGHT, SCREEN_WIDTH, STATUS_HEIGHT, SCREEN_BLACK);
+    canvas.setTextColor(SCREEN_WHITE);
+    canvas.setTextSize(2);
+    print_centered(canvas, status, SCREEN_HEIGHT - STATUS_HEIGHT + 3);
+    canvas.setTextColor(SCREEN_BLACK);
+}
+
 void screen_draw_page(GFXcanvas1 &canvas, const char *value, const char *unit, bool show_rider,
-                      RiderPose pose, uint8_t frame, int16_t rider_x) {
+                      RiderPose pose, uint8_t frame, int16_t rider_x, const char *status) {
     canvas.fillScreen(SCREEN_WHITE);
     canvas.setTextColor(SCREEN_BLACK);
     canvas.setTextWrap(false);
+    draw_status(canvas, status);
 
     if (!show_rider) {
         // Up to 10x: 70 px tall digits, centered in the space above the unit
@@ -72,6 +83,17 @@ void screen_draw_page(GFXcanvas1 &canvas, const char *value, const char *unit, b
         print_number_centered(canvas, value, 75 - 7 * size / 2, size);
         canvas.setTextSize(UNIT_SIZE);
         print_centered(canvas, unit, 128);
+        return;
+    }
+
+    if (*status) {
+        // Room for the bar: up to 6x (42 px) digits, everything 20 px higher.
+        // Only rest poses show here (paused), which don't move.
+        uint8_t size = fit_number(value, 6);
+        print_number_centered(canvas, value, 25 - 7 * size / 2, size);
+        canvas.setTextSize(UNIT_SIZE);
+        print_centered(canvas, unit, 52);
+        screen_draw_rider(canvas, rider_x, RIDER_Y - STATUS_HEIGHT, pose, frame);
         return;
     }
 
@@ -99,10 +121,11 @@ static void print_at(GFXcanvas1 &canvas, const char *text, int16_t x, int16_t y,
 
 void screen_draw_dashboard(GFXcanvas1 &canvas, const char *main, const char *main_unit,
                            const char *left, const char *left_unit, const char *right,
-                           const char *right_unit) {
+                           const char *right_unit, const char *status) {
     canvas.fillScreen(SCREEN_WHITE);
     canvas.setTextColor(SCREEN_BLACK);
     canvas.setTextWrap(false);
+    draw_status(canvas, status);
 
     // Corners: up to 4x numbers (28 px tall), each in its half of the width.
     // "12.4" and "1:07" fit at 4x; "10:05" drops to 3x. A thin divider keeps
@@ -118,11 +141,27 @@ void screen_draw_dashboard(GFXcanvas1 &canvas, const char *main, const char *mai
     print_at(canvas, left_unit, margin, margin + 32, false);
     print_at(canvas, right_unit, SCREEN_WIDTH - margin, margin + 32, true);
 
-    // Middle: as big as fits, up to 9x (63 px), centered below the corners
+    // Middle: as big as fits, up to 9x (63 px), centered below the corners.
+    // The unit (descenders included) ends at 174, clear of the status bar.
     uint8_t size = fit_number(main, 9);
-    print_number_centered(canvas, main, 110 - 7 * size / 2, size);
+    print_number_centered(canvas, main, 100 - 7 * size / 2, size);
     canvas.setTextSize(UNIT_SIZE);
-    print_centered(canvas, main_unit, 160);
+    print_centered(canvas, main_unit, 150);
+}
+
+void screen_draw_gps_searching(GFXcanvas1 &canvas, bool above_status) {
+    // 2 px ring with four ticks out to the edges, like a map's "locating" icon
+    const int16_t s  = GPS_ICON_SIZE;
+    const int16_t x  = SCREEN_WIDTH - 4 - s;
+    const int16_t y  = SCREEN_HEIGHT - 4 - s - (above_status ? STATUS_HEIGHT : 0);
+    const int16_t cx = x + s / 2, cy = y + s / 2;
+    canvas.fillRect(x, y, s, s, SCREEN_WHITE);
+    canvas.drawCircle(cx, cy, 5, SCREEN_BLACK);
+    canvas.drawCircle(cx, cy, 4, SCREEN_BLACK);
+    canvas.fillRect(cx - 1, y, 2, 4, SCREEN_BLACK);           // top
+    canvas.fillRect(cx - 1, y + s - 4, 2, 4, SCREEN_BLACK);   // bottom
+    canvas.fillRect(x, cy - 1, 4, 2, SCREEN_BLACK);           // left
+    canvas.fillRect(x + s - 4, cy - 1, 4, 2, SCREEN_BLACK);   // right
 }
 
 void screen_draw_scene(GFXcanvas1 &canvas, RiderPose pose, uint8_t frame, const char *caption,

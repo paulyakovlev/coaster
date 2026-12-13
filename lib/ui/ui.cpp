@@ -314,6 +314,7 @@ static void build_frame(const Ui *ui, const RideStats *stats, UiFrame *f) {
         f->frame = ui->frame;
         return;
     }
+    f->no_fix = ui->state != UI_FINISHED && !stats->started;
     if (ui->page == UI_PAGE_RIDER) {
         f->pose    = ui->state == UI_RIDING ? ui->pose : rest_pose(ui->state);
         f->frame   = ui->frame;
@@ -330,7 +331,7 @@ static void build_frame(const Ui *ui, const RideStats *stats, UiFrame *f) {
 
 static bool same_frame(const UiFrame *a, const UiFrame *b) {
     return a->state == b->state && a->page == b->page && a->pose == b->pose &&
-           a->frame == b->frame && a->rider_x == b->rider_x && a->stopped == b->stopped && a->battery == b->battery && a->qr == b->qr &&
+           a->frame == b->frame && a->rider_x == b->rider_x && a->stopped == b->stopped && a->battery == b->battery && a->qr == b->qr && a->no_fix == b->no_fix &&
            strcmp(a->main, b->main) == 0 &&
            strcmp(a->left, b->left) == 0 && strcmp(a->right, b->right) == 0;
 }
@@ -369,13 +370,18 @@ UiRefresh ui_render(Ui *ui, const RideStats *stats, GFXcanvas1 &canvas) {
         format_slot(ui, main, stats, m, &main_unit);
         format_slot(ui, left, stats, l, &left_unit);
         format_slot(ui, right, stats, r, &right_unit);
+        // Paused and finished say so on every page; riding has no bar
+        const char *status = f.state == UI_PAUSED   ? "paused"
+                             : f.state == UI_FINISHED ? "finished"
+                                                      : "";
         if (left != NO_VALUE) {  // corner numbers: dashboard and elevation
-            screen_draw_dashboard(canvas, m, main_unit, l, left_unit, r, right_unit);
+            screen_draw_dashboard(canvas, m, main_unit, l, left_unit, r, right_unit, status);
         } else {
             bool rider = f.pose != RIDER_POSE_COUNT;
             screen_draw_page(canvas, m, main_unit, rider, rider ? f.pose : RIDER_CRUISING, f.frame,
-                             f.rider_x);
+                             f.rider_x, status);
         }
+        if (f.no_fix) screen_draw_gps_searching(canvas, *status != '\0');
     }
 
     ui->shown     = f;

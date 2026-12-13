@@ -507,6 +507,43 @@ static void test_battery_only_on_idle_screens(void) {
     TEST_ASSERT_EQUAL(UI_REFRESH_NONE, ui_render(&ui, &s, canvas));
 }
 
+static void test_gps_icon_until_first_fix(void) {
+    Ui ui;
+    ui_init(&ui, 0);
+    RideStats s;
+    ride_stats_init(&s);
+    ui_tick(&ui, UI_WAKING_MS);
+    ui_render(&ui, &s, canvas);
+    TEST_ASSERT_FALSE(ui.shown.no_fix);  // idle: no icon
+
+    // Riding with no fix: icon on every page, paused too
+    ui_input(&ui, UI_IN_PWR_LONG, UI_WAKING_MS);
+    ui_render(&ui, &s, canvas);
+    TEST_ASSERT_TRUE(ui.shown.no_fix);
+    ui_input(&ui, UI_IN_PAGE, UI_WAKING_MS);
+    ui_render(&ui, &s, canvas);
+    TEST_ASSERT_TRUE(ui.shown.no_fix);
+    ui_input(&ui, UI_IN_PWR, UI_WAKING_MS);
+    ui_render(&ui, &s, canvas);
+    TEST_ASSERT_TRUE(ui.shown.no_fix);
+    ui_input(&ui, UI_IN_PWR, UI_WAKING_MS);
+
+    // First fix, even at 0 mph: the icon goes, in a refresh of its own
+    ui_render(&ui, &s, canvas);
+    ride_at(&s, 0, 0, 100, 0);
+    ui_ride_update(&ui, &s, UI_WAKING_MS + 1000);
+    TEST_ASSERT_NOT_EQUAL(UI_REFRESH_NONE, ui_render(&ui, &s, canvas));
+    TEST_ASSERT_FALSE(ui.shown.no_fix);
+
+    // A ride finished without a fix shows no icon on the summary
+    ride_stats_init(&s);
+    ui_input(&ui, UI_IN_PWR, UI_WAKING_MS + 2000);
+    ui_input(&ui, UI_IN_PWR_LONG, UI_WAKING_MS + 2000);
+    ui_render(&ui, &s, canvas);
+    TEST_ASSERT_EQUAL(UI_FINISHED, ui.shown.state);
+    TEST_ASSERT_FALSE(ui.shown.no_fix);
+}
+
 int main(int, char **) {
     UNITY_BEGIN();
     RUN_TEST(test_button_short_press);
@@ -526,5 +563,6 @@ int main(int, char **) {
     RUN_TEST(test_sleeps_after_idle_only);
     RUN_TEST(test_battery_only_on_idle_screens);
     RUN_TEST(test_setup_from_idle_only);
+    RUN_TEST(test_gps_icon_until_first_fix);
     return UNITY_END();
 }
