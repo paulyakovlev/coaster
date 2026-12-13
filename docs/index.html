@@ -39,7 +39,6 @@ table.shots img{width:100%; max-width:120px; height:auto; aspect-ratio:1; margin
 table.parts{border-collapse:collapse; width:100%}
 table.parts td{padding:5px 0; border-bottom:1px dotted var(--lo); vertical-align:top}
 table.parts td:first-child{padding-right:18px}
-table.parts td:last-child{color:var(--soft); font-style:italic}
 table.log{border-collapse:collapse}
 table.log td{padding:0 0 8px; vertical-align:top}
 table.log td:first-child{font-family:var(--f-mono); font-size:15px; white-space:nowrap; padding-right:18px; padding-top:3px; color:var(--soft)}
@@ -54,21 +53,26 @@ table.log td:first-child{font-family:var(--f-mono); font-size:15px; white-space:
   <h1>COASTER</h1>
   <p class="sub">a small e-ink bike computer</p>
 
-  <figure class="hero"><img src="img/photo.jpg" alt="Coaster on a café table next to a Wahoo bike computer, both showing a paused ride" width="600" height="400"><figcaption>Coffee stop, next to my Wahoo.</figcaption></figure>
+  <figure class="hero"><img src="img/photo.jpg" alt="Coaster on a café table next to a Wahoo bike computer, both showing a paused ride" width="600" height="400"></figure>
 
   <hr>
 
-  <p>A simple bike GPS for casual rides, with Strava sync. Distraction-free, just the bare minimum. And a chill frog that rides with you.</p>
+  <p>A simple bike GPS for casual rides, with Strava sync.</p>
 
   <hr>
 
   <h2>Screens</h2>
   <table class="shots">
     <tr>
-      <td><img class="px" src="img/dashboard.png" alt="Dashboard: 14 mph" width="120" height="120">dashboard</td>
-      <td><img class="px" src="img/elevation.png" alt="Elevation: 10 ft up" width="120" height="120">climb</td>
-      <td><img class="px" src="img/coffee.png" alt="Paused, rider at a café table" width="120" height="120">coffee break</td>
-      <td><img class="px" src="img/bed.png" alt="Asleep" width="120" height="120">asleep</td>
+      <td colspan="4"><img class="px" src="img/riding.png" alt="Riding: 12 mph, the frog pedaling" width="120" height="120">riding</td>
+      <td colspan="4"><img class="px" src="img/climbing.png" alt="Climbing: 6 mph, the frog sweating" width="120" height="120">climbing</td>
+      <td colspan="4"><img class="px" src="img/fast.png" alt="Going fast: 24 mph, speed lines" width="120" height="120">going fast</td>
+    </tr>
+    <tr>
+      <td colspan="3"><img class="px" src="img/dashboard.png" alt="Dashboard: 14 mph" width="120" height="120">dashboard</td>
+      <td colspan="3"><img class="px" src="img/elevation.png" alt="Elevation: 10 ft up" width="120" height="120">elevation</td>
+      <td colspan="3"><img class="px" src="img/coffee.png" alt="Paused, rider at a café table" width="120" height="120">coffee break</td>
+      <td colspan="3"><img class="px" src="img/bed.png" alt="Asleep" width="120" height="120">asleep</td>
     </tr>
   </table>
 
@@ -76,10 +80,10 @@ table.log td:first-child{font-family:var(--f-mono); font-size:15px; white-space:
 
   <h2>Parts</h2>
   <table class="parts">
-    <tr><td>Waveshare ESP32-S3 e-Paper 1.54″</td><td>brain, 200×200 screen, two buttons, speaker</td></tr>
-    <tr><td>ATGM336H GPS + antenna</td><td>where you are and how fast</td></tr>
-    <tr><td>BMP280 barometer</td><td>how much you climbed</td></tr>
-    <tr><td>LiPo battery</td><td>power, charged over USB-C</td></tr>
+    <tr><td>Waveshare ESP32-S3 e-Paper 1.54″</td></tr>
+    <tr><td>ATGM336H GPS + antenna</td></tr>
+    <tr><td>BMP280 barometer</td></tr>
+    <tr><td>LiPo battery</td></tr>
   </table>
 
   <hr>
